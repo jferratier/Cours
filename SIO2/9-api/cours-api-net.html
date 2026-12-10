@@ -11,7 +11,7 @@
      ==========================================================================
      Cours      : 2.7-api
      Source     : cours.md
-     Gabarit    : template-etudiant.html
+     Gabarit    : template-api-police-standard-etudiant.html
      Sortie     : html/cours-api-net-etudiant.html
      Génération : node outils/buildnew.js 2.7-api
      Images     : intégrées en base64 (fichier autonome)
@@ -136,7 +136,7 @@ html{scroll-behavior:smooth; scroll-padding-top:70px}
 body{
   margin:0; font-family:var(--police); color:var(--texte);
   background:var(--fond); background-attachment:fixed;
-  line-height:1.65; font-size:16.5px;
+  line-height:1.75; font-size:18.5px;
   transition:background-color .25s ease, color .25s ease;
 }
 h1,h2,h3,h4{line-height:1.3; color:var(--bleu); margin:1.6em 0 .6em; font-family:var(--police-titre)}
@@ -644,7 +644,7 @@ img.capture-etudiant{display:block;max-width:100%;height:auto;margin:10px 0;bord
   </a>
   <div class="titre">
     API .Net
-    <small><span class="auteur">Jérôme Ferratier</span> · 9 sessions · version étudiant</small>
+    <small><span class="auteur">Jérôme Ferratier</span> · 11 sessions · version étudiant</small>
   </div>
   <button class="btn ghost" id="btn-corriges" title="Afficher ou masquer tous les corrigés (raccourci : c)">✅ Corrigés</button>
   <button class="btn ghost" id="btn-theme" title="Changer de thème (Sobre → Nuit)" aria-label="Changer de thème">☀️ Sobre</button>
@@ -687,7 +687,9 @@ img.capture-etudiant{display:block;max-width:100%;height:auto;margin:10px 0;bord
           <tr><td><strong>6</strong></td><td><strong>Étape 3</strong> : accès à la base de données via Entity Framework</td></tr>
           <tr><td><strong>7</strong></td><td><strong>Étape 4</strong> : contrôleurs de l'API Web</td></tr>
           <tr><td><strong>8</strong></td><td><strong>Étape 5</strong> : ajoutons un swagger</td></tr>
-          <tr><td><strong>9</strong></td><td><strong>L'essentiel</strong> : tous les points à retenir, réunis</td></tr>
+          <tr><td><strong>9</strong></td><td><strong>Ajouter un web service en SQL brut</strong> : requêtes paramétrées, rubrique Swagger, documentation complète</td></tr>
+          <tr><td><strong>10</strong></td><td><strong>L'essentiel</strong> : tous les points à retenir, réunis</td></tr>
+          <tr><td><strong>11</strong></td><td><strong>La procédure condensée</strong> : tout le module en une page, pour .NET 10</td></tr>
         </tbody>
       </table>
     </div>
@@ -695,7 +697,7 @@ img.capture-etudiant{display:block;max-width:100%;height:auto;margin:10px 0;bord
 
   <!-- Plan : <tbody> rempli dynamiquement depuis le tableau PLAN -->
   <section class="bloc" id="plan">
-    <h2 style="margin-top:0">Plan complet des 9 sessions</h2>
+    <h2 style="margin-top:0">Plan complet des 11 sessions</h2>
     <div class="table-wrap">
       <table class="plan">
         <thead><tr><th style="width:38px">#</th><th style="width:22%">Titre</th><th>Objectifs pédagogiques</th><th>Notions abordées</th></tr></thead>
@@ -1169,6 +1171,22 @@ img.capture-etudiant{display:block;max-width:100%;height:auto;margin:10px 0;bord
     <p><strong>Contrôleur d'API avec actions, utilisant Entity Framework</strong></p>
     </div>
     <p>Classe de modèle : <code>User</code>. Classe de contexte : <code>DemoContext</code>. Nom : <strong><code>UserController</code></strong>, au singulier, comme la table <code>user</code>.</p>
+    <div class="encadre attention">
+      <span class="etiquette">Si la génération échoue, c'est la clé primaire</span>
+    <p>Le générateur a besoin de savoir quelle propriété est la <strong>clé primaire</strong> de l'entité. S'il ne la reconnaît pas, il s'arrête avec une erreur, et rien n'est créé.</p>
+    <p>La correction tient en une ligne : posez l'attribut <strong><code>[Key]</code></strong> au-dessus de la propriété <code>Id</code>, dans <code>Entities/User.cs</code>.</p>
+    <pre>using System.ComponentModel.DataAnnotations;
+
+public partial class User
+{
+    [Key]
+    public int Id { get; set; }
+
+    public string FirstName { get; set; } = null!;
+    ...
+}</pre>
+    <p>Le <code>using System.ComponentModel.DataAnnotations;</code> en tête du fichier est indispensable, sans quoi <code>[Key]</code> n'est pas reconnu. Relancez ensuite la génération du contrôleur.</p>
+    </div>
     <p><strong>Étape 2 : Corriger le fournisseur dans <code>program.cs</code></strong></p>
     <p>Le générateur a ajouté tout seul l'inscription du contexte, et il l'a écrite pour <strong>SQL Server</strong>, son choix par défaut. Ouvrez <code>program.cs</code> et remplacez <code>UseSqlServer</code> par <code>UseMySQL</code> :</p>
     <p><strong>Étape 3 : La chaîne de connexion dans <code>appsettings.json</code></strong></p>
@@ -1235,7 +1253,13 @@ img.capture-etudiant{display:block;max-width:100%;height:auto;margin:10px 0;bord
     <p>Depuis .NET 9, c'est <strong>ASP.NET Core lui-même</strong> qui produit le document OpenAPI, avec <code>AddOpenApi()</code> et <code>MapOpenApi()</code> que le modèle de projet a déjà écrits pour vous. Il ne manque que l'interface.</p>
     <p>Le paquet <code>Swashbuckle.AspNetCore</code> complet apporterait un <strong>second</strong> générateur de document, <code>AddSwaggerGen</code>, en doublon de celui qui tourne déjà. On ne prend donc que la partie interface.</p>
     </div>
-    <p><strong>Étape 2 : Brancher l'interface dans <code>program.cs</code></strong></p>
+    <p><strong>Étape 2 : Activer les commentaires XML dans le <code>.csproj</code></strong></p>
+    <p>Ouvrez le fichier projet (clic droit sur le projet, puis <strong>Modifier le fichier projet</strong>) et ajoutez ce bloc :</p>
+    <pre>	&lt;PropertyGroup&gt;
+		&lt;GenerateDocumentationFile&gt;true&lt;/GenerateDocumentationFile&gt;
+	&lt;/PropertyGroup&gt;</pre>
+    <p>Sans cette ligne, Visual Studio ne produit pas le fichier XML de documentation, et le document OpenAPI ne peut pas lire vos commentaires <code>summary</code>, <code>param</code> et <code>response</code>. Les avertissements CS1591 (commentaire manquant) peuvent apparaître : ils sont sans gravité.</p>
+    <p><strong>Étape 3 : Brancher l'interface dans <code>program.cs</code></strong></p>
     <p>Dans le bloc <code>if (app.Environment.IsDevelopment())</code> qui existe déjà, ajoutez l'appel à <code>UseSwaggerUI</code> :</p>
     <pre>if (app.Environment.IsDevelopment())
 {
@@ -1255,7 +1279,7 @@ img.capture-etudiant{display:block;max-width:100%;height:auto;margin:10px 0;bord
         </tbody>
       </table>
     </div>
-    <p><strong>Étape 3 : Lancer et essayer</strong></p>
+    <p><strong>Étape 4 : Lancer et essayer</strong></p>
     <p><code>F5</code>, puis :</p>
     <pre>http://localhost:5145/swagger</pre>
       <figure class="figure-cours">
@@ -1265,7 +1289,7 @@ img.capture-etudiant{display:block;max-width:100%;height:auto;margin:10px 0;bord
     <p>Swagger n'est pas qu'une documentation, c'est un <strong>client HTTP</strong> : vous venez de faire, sans ARC, ce que vous faisiez à la session 3.</p>
     <div class="encadre">
       <span class="etiquette">Et les commentaires <code>summary</code> du code de l'étape 4 ?</span>
-    <p>Vous croiserez partout des contrôleurs documentés par des balises <code>/// &lt;summary&gt;</code>, <code>/// &lt;param&gt;</code> et <code>/// &lt;response code&gt;</code>. Sur un projet <strong>.NET 9</strong>, elles n'apparaîtront pas à l'écran : la lecture des commentaires XML par le générateur OpenAPI intégré n'est arrivée qu'avec <strong>.NET 10</strong>. Les écrire reste utile, elles documentent le code dans Visual Studio.</p>
+    <p>Vous croiserez partout des contrôleurs documentés par des balises <code>/// &lt;summary&gt;</code>, <code>/// &lt;param&gt;</code> et <code>/// &lt;response code&gt;</code>. Le générateur OpenAPI intégré ne les lit qu'à partir de <strong>.NET 10</strong>, et seulement si la génération du fichier XML est activée dans le <code>.csproj</code> (étape 2). Sur un projet <strong>.NET 9</strong>, elles n'apparaissent pas à l'écran. Les écrire reste utile, elles documentent le code dans Visual Studio.</p>
     <p>Ce qui fonctionne dès aujourd'hui pour documenter les réponses, c'est l'<strong>attribut</strong> <code>[ProducesResponseType]</code>, lu par le framework lui-même. C'est l'objet de l'exercice 2.</p>
     </div>
     <h2>Travail à réaliser</h2>
@@ -1292,70 +1316,225 @@ img.capture-etudiant{display:block;max-width:100%;height:auto;margin:10px 0;bord
 
   <!-- ====================== SESSION 9 ====================== -->
   <section class="session" id="session-9">
-    <h1 style="margin-top:0">L'essentiel : ce qu'il faut retenir</h1>
-    <div class="meta"><span class="puce">Prérequis : les chapitres 1 à 7</span></div>
-    <h2>Le fonctionnement d'une API</h2>
-    <ul class="retenir">
-      <li>Une API REST repose sur quatre notions : <strong>client</strong>, <strong>serveur</strong>, <strong>ressources/méthodes</strong> et <strong>terminaisons</strong> (<em>endpoints</em>).</li>
-      <li>Le client envoie une <strong>requête HTTP</strong> (<code>GET</code>, <code>POST</code>, <code>PUT</code>, <code>DELETE</code>) et reçoit une réponse en <strong>JSON ou XML</strong>. Il ne connaît ni la base, ni le langage du serveur.</li>
-      <li><strong>RESTFUL</strong>, ce sont cinq conditions : <em>Client-Server</em>, <em>Stateless Server</em> (pas de session côté serveur), <em>Cache</em> (côté client), <em>Uniform interface</em> (<code>GET</code>, <code>POST</code>, <code>PUT</code>, <code>DELETE</code>) et <em>Layered System</em> (proxy, firewall, CDN).</li>
-      <li>Le <strong>code de statut</strong> est la première information de la réponse : <strong>2xx</strong> succès, <strong>4xx</strong> la demande est en cause, <strong>5xx</strong> le serveur est en cause. On n'annonce jamais une erreur dans un 200.</li>
-      <li>Trois architectures : <strong>SOAP</strong> est un protocole (enveloppe XML, contrat WSDL, une seule adresse), <strong>REST</strong> un style d'architecture (JSON, contrat OpenAPI, une adresse par ressource), <strong>GraphQL</strong> un langage de requête (une seule adresse, et c'est le <strong>client</strong> qui choisit les champs).</li>
-      <li><strong>REST par défaut.</strong> SOAP quand l'interlocuteur l'impose, GraphQL quand les besoins d'affichage varient beaucoup d'un écran à l'autre.</li>
-      <li>Trois couches, toujours les mêmes : <strong>UI</strong> (l'API), <strong>BL</strong> (<em>Business Services</em>), <strong>DAL</strong> (<em>Core Entity</em>).</li>
-    </ul>
-    <h2>Manipuler une API</h2>
-    <ul class="retenir">
-      <li>Un <strong>client HTTP</strong> (Advanced REST Client, Postman, Swagger) envoie une requête complète : méthode, adresse, en-têtes, corps. Un navigateur ne sait faire qu'un <code>GET</code>.</li>
-      <li>Trois choses à lire dans une réponse, et dans cet ordre : le <strong>code de statut</strong>, les <strong>en-têtes</strong> (<code>content-type</code>), puis le <strong>corps</strong>.</li>
-      <li>Le <strong>chemin désigne</strong>, les <strong>paramètres filtrent</strong>. <code>/communes/30189</code> renvoie <strong>un objet</strong>, <code>/communes?nom=nimes</code> renvoie <strong>un tableau</strong>, même avec un seul résultat.</li>
-      <li><code>fields</code> ne change ni le nombre de résultats ni le code de statut : il change la <strong>quantité de données transportées</strong>. Sur un gros volume, c'est lui qui décide de l'utilisabilité.</li>
-      <li><strong>404</strong> : la demande est correcte, la ressource n'existe pas. <strong>400</strong> : la demande est fausse, il faut la corriger. Les deux sont des <strong>4xx</strong>, donc le client est en cause, et le serveur n'a aucun bug.</li>
-      <li>On ne devine pas une API, <strong>on lit sa documentation</strong>. C'est le service que Swagger rendra aux clients de la vôtre.</li>
-    </ul>
-    <h2>Les cinq étapes du projet</h2>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Étape</th><th>Ce qu'on fait</th><th>L'outil</th></tr></thead>
-        <tbody>
-          <tr><td>1</td><td>créer la base et la table</td><td>phpMyAdmin, SQL</td></tr>
-          <tr><td>2</td><td>créer le projet</td><td>modèle <strong>API Web ASP.NET Core</strong></td></tr>
-          <tr><td>3</td><td>brancher la base</td><td><strong>3 packages NuGet</strong> + <code>Scaffold-DbContext</code></td></tr>
-          <tr><td>4</td><td>écrire le CRUD</td><td>un contrôleur par ressource</td></tr>
-          <tr><td>5</td><td>documenter</td><td><code>Swashbuckle.AspNetCore.SwaggerUI</code> + <code>UseSwaggerUI</code></td></tr>
-        </tbody>
-      </table>
+    <h1 style="margin-top:0">Session 9 : Ajouter un web service en SQL brut</h1>
+    <div class="encadre">
+    <p>Prérequis : les sessions 6 à 8 (base de données, contrôleurs, Swagger)</p>
     </div>
+    <h2>Partie théorique</h2>
+    <h3>9.1 : Quand écrire du SQL à la main</h3>
+    <p>Entity Framework suffit pour le CRUD : lire, ajouter, modifier, supprimer une ligne. Dès qu'il faut calculer des totaux, grouper des données par mois ou croiser plusieurs tables, une requête écrite à la main est souvent plus claire et plus rapide. Le prix à payer : le code perd son typage, et la requête dépend du moteur de base de données.</p>
+    <div class="encadre">
+      <span class="etiquette">Ce que fait EF d'habitude</span>
+    <p>Une requête LINQ est traduite en SQL par Entity Framework. Ici, c'est vous qui écrivez le SQL, et EF ne le vérifie pas à la compilation. Une faute de frappe dans un nom de colonne ne se verra qu'à l'exécution.</p>
+    </div>
+    <h2>Cas concret : Mise en situation</h2>
+    <h3>Exemple : le total par culture</h3>
+    <p>Le code ci-dessous vient d'un autre projet, qui gère des cultures, des plantations, des récoltes et des arrosages. C'est un extrait de méthode, à lire pour sa démarche : documentation XML, paramètre, requête, lecture ligne à ligne, erreurs. Le modèle reste le même pour votre table <code>user</code>.</p>
+    <pre>   /// &lt;summary&gt;
+   /// Calcule les totaux de production et d'arrosage d'une culture (requête SQL brute).
+   /// &lt;/summary&gt;
+   /// &lt;remarks&gt;
+   /// Exécute directement une requête SQL sur la base (sans classe DTO) et renvoie
+   /// le résultat tel quel : chaque colonne du SELECT devient une propriété du JSON.
+   ///
+   /// Pour toutes les plantations non abandonnées de la culture demandée, additionne :
+   ///
+   /// - la surface cultivée (m²) ;
+   /// - la production prévue (kg) = surface × rendement prévu ;
+   /// - la quantité récoltée (kg), d'après la table &lt;c&gt;recolte&lt;/c&gt; ;
+   /// - l'arrosage prévu (L) = surface × arrosage prévu au m² ;
+   /// - l'arrosage réalisé (L), d'après la table &lt;c&gt;arrosage&lt;/c&gt;.
+   ///
+   /// La recherche ne tient pas compte des majuscules ni des accents.
+   ///
+   /// Exemple de requête :
+   ///
+   ///     GET /api/Cultures/Carotte/totaux
+   ///
+   /// Exemple de réponse :
+   ///
+   ///     {
+   ///       "Culture": "Carotte",
+   ///       "NombrePlantations": 1,
+   ///       "SurfaceTotaleM2": 7000.00,
+   ///       "ProductionPrevueKg": 31500.00,
+   ///       "QuantiteRecolteeKg": 30500.00,
+   ///       "ArrosagePrevuLitres": 2450000.00,
+   ///       "ArrosageRealiseLitres": 0.00
+   ///     }
+   ///
+   /// Si la culture existe mais n'a aucune plantation, tous les totaux valent 0.
+   /// &lt;/remarks&gt;
+   /// &lt;param name="culture"&gt;Nom du type de culture : Carotte, Navet, Blette…&lt;/param&gt;
+   /// &lt;returns&gt;Une ligne de résultat : nom de colonne → valeur.&lt;/returns&gt;
+   /// &lt;response code="200"&gt;Totaux calculés avec succès.&lt;/response&gt;
+   /// &lt;response code="400"&gt;Le nom de culture est vide.&lt;/response&gt;
+   /// &lt;response code="404"&gt;Aucune culture ne porte ce nom.&lt;/response&gt;
+   [HttpGet("{culture}/totaux")]
+   [Tags("Utile")]
+   [Produces("application/json")]
+   [ProducesResponseType(typeof(Dictionary&lt;string, object&gt;), StatusCodes.Status200OK)]
+   [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+   [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+   public async Task&lt;ActionResult&lt;Dictionary&lt;string, object?&gt;&gt;&gt; GetTotauxParCulture(string culture)
+   {
+       if (string.IsNullOrWhiteSpace(culture))
+       {
+           return Problem(statusCode: StatusCodes.Status400BadRequest,
+                          title: "Le nom de la culture est obligatoire.");
+       }
+
+       // On récupère la connexion MySQL utilisée par EF et on l'ouvre
+       var connexion = _context.Database.GetDbConnection();
+       await _context.Database.OpenConnectionAsync();
+
+       try
+       {
+           using var commande = connexion.CreateCommand();
+           commande.CommandText = @"
+           SELECT c.nom                                                        AS Culture,
+                  COUNT(p.id)                                                  AS NombrePlantations,
+                  COALESCE(ROUND(SUM(p.surface_m2), 2), 0)                     AS SurfaceTotaleM2,
+                  COALESCE(ROUND(SUM(p.surface_m2 * p.rendement_prevu_kg_m2), 2), 0) AS ProductionPrevueKg,
+                  COALESCE(ROUND(SUM(r.total_kg), 2), 0)                       AS QuantiteRecolteeKg,
+                  COALESCE(ROUND(SUM(p.surface_m2 * p.arrosage_prevu_l_m2), 2), 0)   AS ArrosagePrevuLitres,
+                  COALESCE(ROUND(SUM(a.total_litres), 2), 0)                   AS ArrosageRealiseLitres
+           FROM culture c
+           LEFT JOIN plantation p
+                  ON p.culture_id = c.id
+                 AND p.statut &lt;&gt; 'abandonnee'
+           LEFT JOIN (SELECT plantation_id, SUM(quantite_kg) AS total_kg
+                      FROM recolte GROUP BY plantation_id) r
+                  ON r.plantation_id = p.id
+           LEFT JOIN (SELECT plantation_id, SUM(volume_litres) AS total_litres
+                      FROM arrosage GROUP BY plantation_id) a
+                  ON a.plantation_id = p.id
+           WHERE c.nom = @culture
+           GROUP BY c.id, c.nom";
+
+           // Paramètre SQL : la valeur n'est jamais collée dans la requête -&gt; pas d'injection SQL
+           var parametre = commande.CreateParameter();
+           parametre.ParameterName = "@culture";
+           parametre.Value = culture;
+           commande.Parameters.Add(parametre);
+
+           using var lecteur = await commande.ExecuteReaderAsync();
+
+           // Aucune ligne = la culture n'existe pas
+           if (!await lecteur.ReadAsync())
+           {
+               return Problem(statusCode: StatusCodes.Status404NotFound,
+                              title: $"La culture « {culture} » n'existe pas.");
+           }
+
+           // On recopie chaque colonne du SELECT : nom de colonne -&gt; valeur
+           var resultat = new Dictionary&lt;string, object?&gt;();
+           for (int i = 0; i &lt; lecteur.FieldCount; i++)
+           {
+               resultat[lecteur.GetName(i)] = lecteur.IsDBNull(i) ? null : lecteur.GetValue(i);
+           }
+
+           return Ok(resultat);
+       }
+       finally
+       {
+           // On rend la connexion à EF dans l'état où on l'a trouvée
+           await _context.Database.CloseConnectionAsync();
+       }
+   }</pre>
+  </section>
+
+  <!-- ====================== SESSION 10 ====================== -->
+  <section class="session" id="session-10">
+    <h1 style="margin-top:0">L'essentiel : ce qu'il faut retenir</h1>
+    <div class="meta"><span class="puce">Prérequis : les chapitres 1 à 9</span></div>
+    <h2>À quoi sert une API</h2>
     <ul class="retenir">
-      <li>Les <strong>trois packages NuGet</strong> : <code>Microsoft.EntityFrameworkCore.Design</code>, <code>Microsoft.EntityFrameworkCore.Tools</code>, <code>MySql.EntityFrameworkCore</code>. Alignez leur version sur celle de votre SDK.</li>
-      <li><strong>Database First</strong> : la base existe déjà, <code>Scaffold-DbContext</code> en génère les classes et le contexte. On ne les écrit pas à la main, et on ne les modifie pas : la commande les écrase.</li>
-      <li>La <strong>chaîne de connexion ne reste pas dans le code</strong>. On supprime <code>OnConfiguring</code> du contexte, on place la chaîne dans <code>appsettings.json</code> sous <code>ConnectionStrings</code>, et on la relit avec <code>GetConnectionString("DemoContext")</code> dans <code>program.cs</code>. Tant que <code>OnConfiguring</code> existe, elle <strong>prend le dessus</strong> et l'<code>appsettings.json</code> est ignoré.</li>
+      <li>À rendre vos données utilisables par <strong>d'autres programmes</strong> : une page web, une application mobile, un partenaire. Chacun connaît une URL, et rien de la base.</li>
+      <li>Le client envoie une <strong>requête HTTP</strong>, le serveur renvoie une <strong>réponse JSON</strong>. Les verbes disent l'intention : <code>GET</code> lire, <code>POST</code> créer, <code>PUT</code> modifier, <code>DELETE</code> supprimer. C'est l'architecture de type <strong>REST</strong>.</li>
+      <li>Le <strong>code de statut</strong> dit si ça a marché, avant même de lire le corps : <strong>200</strong> lu, <strong>201</strong> créé, <strong>204</strong> fait sans rien à renvoyer, <strong>404</strong> introuvable. Ces codes sont <strong>normalisés par la RFC 9110</strong> : ils sont les mêmes pour toutes les API du monde.</li>
+      <li><strong>REST</strong> est le choix par défaut. SOAP quand un partenaire l'impose, GraphQL quand les écrans ont des besoins très différents.</li>
     </ul>
-    <h2>Le contrôleur</h2>
+    <h2>Ce qu'il faut savoir refaire</h2>
     <ul class="retenir">
-      <li><code>[ApiController]</code> et <code>[Route("api/[controller]")]</code> en tête de la classe, qui hérite de <strong><code>ControllerBase</code></strong>. <code>[controller]</code> est remplacé par le nom de la classe sans le suffixe : <code>UserController</code> donne <code>/api/User</code>.</li>
-      <li>Le contexte n'est <strong>jamais construit</strong> dans le contrôleur : il est reçu dans le constructeur. C'est l'<strong>injection de dépendances</strong>, et elle fonctionne parce que <code>AddDbContext</code> l'a déclaré dans <code>program.cs</code>.</li>
-      <li>Les quatre opérations CRUD et leurs verbes : <code>GET</code> lire, <code>POST</code> créer, <code>PUT</code> modifier, <code>DELETE</code> supprimer.</li>
-      <li>Le contrôleur décide du <strong>code de statut</strong> : <code>HttpStatusCode.Created</code> (201) à la création, <code>HttpStatusCode.OK</code> (200) ailleurs, <code>NotFound()</code> (404) quand la ressource n'existe pas.</li>
-      <li><strong>404 et liste vide ne sont pas la même chose</strong> : une collection sans élément renvoie 200 et un tableau vide.</li>
+      <li><strong>Générer les classes depuis une base existante</strong> : <code>Scaffold-DbContext "&lt;chaîne&gt;" MySql.EntityFrameworkCore -OutputDir Entities -f</code>. On ne les écrit jamais à la main.</li>
+      <li><strong>Brancher le contexte</strong> : la chaîne de connexion dans <code>appsettings.json</code>, lue par <code>GetConnectionString(...)</code> dans <code>program.cs</code>, et <code>AddDbContext</code> avec <code>UseMySQL</code>. Plus rien en dur dans le code.</li>
+      <li><strong>Générer le contrôleur</strong> : catégorie <strong>API</strong>, modèle <code>User</code>, contexte <code>DemoContext</code>. Le nom de la classe donne la route : <code>UserController</code> donne <code>/api/User</code>.</li>
+      <li><strong>Trouver ses adresses</strong> : <code>http://localhost:&lt;port&gt;/openapi/v1.json</code> liste tout ce que l'API publie. La racine de l'API, elle, ne répond rien.</li>
+      <li><strong>Tester sans écrire de client</strong> : Swagger UI sur <code>/swagger</code>, ou Advanced REST Client.</li>
     </ul>
-    <h2>Swagger</h2>
+    <h2>Le contrôleur en quatre lignes</h2>
     <ul class="retenir">
-      <li>Depuis .NET 9, le <strong>document</strong> OpenAPI est produit par ASP.NET Core lui-même : <code>AddOpenApi()</code> et <code>MapOpenApi()</code>, déjà dans le modèle de projet, le publient sur <strong><code>/openapi/v1.json</code></strong>. Il ne manque que l'interface.</li>
-      <li>Un seul paquet à installer : <strong><code>Swashbuckle.AspNetCore.SwaggerUI</code></strong>, et pas le Swashbuckle complet, qui ajouterait un second générateur de document en doublon.</li>
-      <li><code>app.UseSwaggerUI(o =&gt; o.SwaggerEndpoint("/openapi/v1.json", "..."))</code>, dans le bloc <code>IsDevelopment</code>. L'adresse est <strong><code>/openapi/v1.json</code></strong> et non <code>/swagger/v1/swagger.json</code> : le message <em>Failed to load API definition</em> vient de là.</li>
-      <li><code>[ProducesResponseType(StatusCodes.Status404NotFound)]</code> déclare les codes qu'une action renvoie vraiment. Les commentaires <code>/// &lt;summary&gt;</code> ne sont lus qu'à partir de <strong>.NET 10</strong>.</li>
-      <li>Swagger est aussi un <strong>client HTTP</strong> : c'est le premier outil de test, et le premier outil de diagnostic.</li>
+      <li><code>[ApiController]</code> et <code>[Route("api/[controller]")]</code> au-dessus de la classe, qui hérite de <strong><code>ControllerBase</code></strong>.</li>
+      <li>Le contexte arrive par le <strong>constructeur</strong> : on ne l'instancie jamais.</li>
+      <li>Une action par opération, chacune avec son verbe et son code de retour.</li>
+      <li><code>[ProducesResponseType]</code> déclare les codes à Swagger, qui les affiche aux clients.</li>
     </ul>
     <h2>Liens utiles</h2>
     <ul>
       <li><a href="https://github.com/advanced-rest-client/arc-electron/releases" target="_blank" rel="noopener">Advanced REST Client, page des versions</a></li>
       <li><a href="https://www.data.gouv.fr/" target="_blank" rel="noopener">data.gouv.fr, le catalogue des données et API publiques</a></li>
       <li><a href="https://www.data.gouv.fr/dataservices/api-decoupage-administratif-api-geo" target="_blank" rel="noopener">API Découpage Administratif (API Géo) sur data.gouv.fr</a></li>
-      <li><a href="https://geo.api.gouv.fr/decoupage-administratif/communes" target="_blank" rel="noopener">API Géo, documentation du découpage administratif</a></li>
       <li><a href="https://www.c-sharpcorner.com/article/rest-api-with-asp-net-6-and-mysql/" target="_blank" rel="noopener">Création d'une API .Net C# / MySQL (C# Corner)</a></li>
-      <li><a href="https://learn.microsoft.com/en-us/aspnet/core/tutorials/getting-started-with-swashbuckle?view=aspnetcore-7.0&amp;tabs=visual-studio" target="_blank" rel="noopener">Création d'un Swagger dans une API .NET C# (Microsoft Learn)</a></li>
+      <li><a href="https://learn.microsoft.com/fr-fr/aspnet/core/fundamentals/openapi/overview" target="_blank" rel="noopener">OpenAPI dans ASP.NET Core (Microsoft Learn)</a></li>
     </ul>
+  </section>
+
+  <!-- ====================== SESSION 11 ====================== -->
+  <section class="session" id="session-11">
+    <h1 style="margin-top:0">La procédure condensée</h1>
+    <div class="meta"><span class="puce">Prérequis : les chapitres 1 à 9</span><span class="puce">Cible : .NET 10</span></div>
+    <p>Tout le module en une page, à suivre de haut en bas pour monter une API sur n'importe quelle table.</p>
+    <p><strong>1. La base, dans phpMyAdmin</strong></p>
+    <pre>CREATE DATABASE demo;
+
+CREATE TABLE `user` (
+`Id` INT NOT NULL PRIMARY KEY,
+`FirstName` VARCHAR(45) NOT NULL,
+`LastName` VARCHAR(45) NOT NULL,
+`Username` VARCHAR(45) NOT NULL,
+`Password` VARCHAR(45) NOT NULL,
+`EnrollmentDate` datetime NOT NULL
+);
+
+ALTER TABLE `user` CHANGE `Id` `Id` INT NOT NULL AUTO_INCREMENT;</pre>
+    <p><strong>2. Le projet, dans Visual Studio</strong></p>
+    <p>Modèle <strong>API Web ASP.NET Core</strong>, infrastructure <strong>.NET 10.0</strong>. Cocher <strong>HTTPS</strong>, <strong>OpenAPI</strong> et <strong>Utiliser des contrôleurs</strong>.</p>
+    <p><strong>3. La documentation XML, dans le <code>.csproj</code></strong></p>
+    <p>Ajoutez ce bloc au fichier projet, sans le changer :</p>
+    <pre>	&lt;PropertyGroup&gt;
+		&lt;GenerateDocumentationFile&gt;true&lt;/GenerateDocumentationFile&gt;
+	&lt;/PropertyGroup&gt;</pre>
+    <p>Les commentaires <code>/// &lt;summary&gt;</code> et <code>/// &lt;response&gt;</code> deviennent alors visibles dans Swagger.</p>
+    <p><strong>4. Les paquets, console du Gestionnaire de package</strong></p>
+    <pre>Install-Package Microsoft.EntityFrameworkCore.Design -Version 10.0.12
+Install-Package Microsoft.EntityFrameworkCore.Tools  -Version 10.0.12
+Install-Package MySql.EntityFrameworkCore            -Version 10.0.12
+Install-Package Swashbuckle.AspNetCore.SwaggerUI</pre>
+    <p><strong>5. Les classes, depuis la base</strong></p>
+    <pre>Scaffold-DbContext "server=localhost;port=3306;user=root;password=;database=demo" MySql.EntityFrameworkCore -OutputDir Entities -f</pre>
+    <p><strong>6. Le contrôleur</strong></p>
+    <p><code>Controllers</code> → Ajouter → Nouvel élément généré automatiquement → catégorie <strong>API</strong> → <em>Contrôleur d'API avec actions, utilisant Entity Framework</em>. Modèle <code>User</code>, contexte <code>DemoContext</code>, nom <strong><code>UserController</code></strong>.</p>
+    <p><strong>7. La configuration, trois fichiers</strong></p>
+    <pre>// Entities/User.cs          si la génération a échoué
+[Key]
+public int Id { get; set; }</pre>
+    <pre>// Entities/DemoContext.cs   supprimer la méthode et son #warning
+protected override void OnConfiguring(...)</pre>
+    <pre>// appsettings.json
+"ConnectionStrings": {
+  "DemoContext": "server=localhost;port=3306;user=root;password=;database=demo"
+}</pre>
+    <pre>// program.cs                UseSqlServer devient UseMySQL
+builder.Services.AddDbContext&lt;DemoContext&gt;(options =&gt; options.UseMySQL(connectionString));
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.UseSwaggerUI(o =&gt; o.SwaggerEndpoint("/openapi/v1.json", "Ma première API"));
+}</pre>
+    <p><strong>8. Lancer</strong></p>
+    <p><code>F5</code>, puis <code>http://localhost:&lt;port&gt;/swagger</code>.</p>
   </section>
 
 
@@ -1426,15 +1605,29 @@ const PLAN = [
     "n": 8,
     "redigee": true,
     "titre": "Étape 4 : ajoutons un swagger",
-    "objectifs": "Installer Swagger UI ; le brancher sur le document OpenAPI intégré ; déclarer les codes de réponse ; essayer l'API depuis le navigateur",
-    "notions": "`Swashbuckle.AspNetCore.SwaggerUI`, `AddOpenApi`, `MapOpenApi`, `UseSwaggerUI`, `SwaggerEndpoint`, `/openapi/v1.json`, `[ProducesResponseType]`, `StatusCodes`"
+    "objectifs": "Installer Swagger UI ; activer la documentation XML ; le brancher sur le document OpenAPI intégré ; déclarer les codes de réponse ; essayer l'API depuis le navigateur",
+    "notions": "`Swashbuckle.AspNetCore.SwaggerUI`, `AddOpenApi`, `MapOpenApi`, `UseSwaggerUI`, `SwaggerEndpoint`, `/openapi/v1.json`, `GenerateDocumentationFile`, `[ProducesResponseType]`, `StatusCodes`"
   },
   {
     "n": 9,
     "redigee": true,
+    "titre": "Ajouter un web service en SQL brut",
+    "objectifs": "Écrire une requête SQL brute avec paramètres ; créer une rubrique Swagger ; documenter une route complètement",
+    "notions": "Requête SQL brute, `GetDbConnection`, `CreateCommand`, paramètre, `ExecuteReaderAsync`, injection SQL, `LIKE`, `GROUP BY`, `COALESCE`, `[Tags]`, balises `summary`, `remarks`, `param`, `returns`, `response`, `ProblemDetails`"
+  },
+  {
+    "n": 10,
+    "redigee": true,
     "titre": "L'essentiel : ce qu'il faut retenir",
     "objectifs": "Réviser l'ensemble du module ; disposer d'une fiche unique de révision",
-    "notions": "Synthèse des huit chapitres : vocabulaire, REST et SOAP, couches, client HTTP, scaffolding, contrôleurs, CRUD, Swagger"
+    "notions": "Synthèse des neuf chapitres : vocabulaire, REST et SOAP, couches, client HTTP, scaffolding, contrôleurs, CRUD, Swagger"
+  },
+  {
+    "n": 11,
+    "redigee": true,
+    "titre": "La procédure condensée",
+    "objectifs": "Remonter une API complète sur n'importe quelle table, sans relire le module",
+    "notions": "Script SQL, modèle de projet, paquets NuGet épinglés en 10.0.12, `Scaffold-DbContext`, génération du contrôleur, `[Key]`, `appsettings.json`, `program.cs`, Swagger"
   }
 ];
 
