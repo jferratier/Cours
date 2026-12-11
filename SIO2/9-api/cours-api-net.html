@@ -1259,7 +1259,18 @@ public partial class User
 		&lt;GenerateDocumentationFile&gt;true&lt;/GenerateDocumentationFile&gt;
 	&lt;/PropertyGroup&gt;</pre>
     <p>Sans cette ligne, Visual Studio ne produit pas le fichier XML de documentation, et le document OpenAPI ne peut pas lire vos commentaires <code>summary</code>, <code>param</code> et <code>response</code>. Les avertissements CS1591 (commentaire manquant) peuvent apparaître : ils sont sans gravité.</p>
-    <p><strong>Étape 3 : Brancher l'interface dans <code>program.cs</code></strong></p>
+    <p><strong>Étape 3 : Fixer la version du document OpenAPI</strong></p>
+    <p>Le modèle de projet a écrit <code>builder.Services.AddOpenApi();</code> dans <code>program.cs</code>. Remplacez cette ligne par :</p>
+    <pre>builder.Services.AddOpenApi(options =&gt;
+{
+    options.OpenApiVersion = Microsoft.OpenApi.OpenApiSpecVersion.OpenApi3_0;
+});</pre>
+    <div class="encadre attention">
+      <span class="etiquette">Sans cette ligne, Swagger affiche mal vos types</span>
+    <p>Depuis <strong>.NET 10</strong>, le document est produit en <strong>OpenAPI 3.1</strong> par défaut, et Swagger UI ne le lit pas correctement : les entiers <code>int</code> du C# ne sont pas reconnus, et les champs concernés apparaissent faux ou vides dans l'interface.</p>
+    <p>On demande donc explicitement la version <strong>3.0</strong>, que Swagger UI sait rendre. Le reste du code ne change pas.</p>
+    </div>
+    <p><strong>Étape 4 : Brancher l'interface dans <code>program.cs</code></strong></p>
     <p>Dans le bloc <code>if (app.Environment.IsDevelopment())</code> qui existe déjà, ajoutez l'appel à <code>UseSwaggerUI</code> :</p>
     <pre>if (app.Environment.IsDevelopment())
 {
@@ -1279,7 +1290,7 @@ public partial class User
         </tbody>
       </table>
     </div>
-    <p><strong>Étape 4 : Lancer et essayer</strong></p>
+    <p><strong>Étape 5 : Lancer et essayer</strong></p>
     <p><code>F5</code>, puis :</p>
     <pre>http://localhost:5145/swagger</pre>
       <figure class="figure-cours">
@@ -1528,6 +1539,12 @@ protected override void OnConfiguring(...)</pre>
     <pre>// program.cs                UseSqlServer devient UseMySQL
 builder.Services.AddDbContext&lt;DemoContext&gt;(options =&gt; options.UseMySQL(connectionString));
 
+// program.cs                forcer la version 3.0 du document OpenAPI
+builder.Services.AddOpenApi(options =&gt;
+{
+    options.OpenApiVersion = Microsoft.OpenApi.OpenApiSpecVersion.OpenApi3_0;
+});
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -1605,8 +1622,8 @@ const PLAN = [
     "n": 8,
     "redigee": true,
     "titre": "Étape 4 : ajoutons un swagger",
-    "objectifs": "Installer Swagger UI ; activer la documentation XML ; le brancher sur le document OpenAPI intégré ; déclarer les codes de réponse ; essayer l'API depuis le navigateur",
-    "notions": "`Swashbuckle.AspNetCore.SwaggerUI`, `AddOpenApi`, `MapOpenApi`, `UseSwaggerUI`, `SwaggerEndpoint`, `/openapi/v1.json`, `GenerateDocumentationFile`, `[ProducesResponseType]`, `StatusCodes`"
+    "objectifs": "Installer Swagger UI ; activer la documentation XML ; fixer la version du document OpenAPI ; brancher l'interface ; déclarer les codes de réponse ; essayer l'API depuis le navigateur",
+    "notions": "`Swashbuckle.AspNetCore.SwaggerUI`, `AddOpenApi`, `OpenApiVersion`, `OpenApiSpecVersion.OpenApi3_0`, `MapOpenApi`, `UseSwaggerUI`, `SwaggerEndpoint`, `/openapi/v1.json`, `GenerateDocumentationFile`, `[ProducesResponseType]`, `StatusCodes`"
   },
   {
     "n": 9,
